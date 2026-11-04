@@ -1,10 +1,18 @@
-import courses from '../data/courses.json'
 import CourseCard from '../components/ui/CourseCard.jsx'
 import WaveDivider from '../components/layout/WaveDivider.jsx'
-import { Link } from 'react-router-dom'
+import { getCourses, getEnrollments, isCourseVisible } from '../data/store.js'
+import { useStoreValue } from '../components/admin/useStore.js'
+import { useAuth } from '../context/AuthContext.jsx'
 
 export default function MasterclassPage() {
-  const list = courses.filter(c => c.isMasterclass)
+  const { user } = useAuth()
+  const [courses] = useStoreValue(getCourses)
+  const [enrollments] = useStoreValue(getEnrollments)
+
+  const list = courses.filter(c =>
+    (c.isMasterclass || c.category === 'Masterclass') && isCourseVisible(c, user, enrollments)
+  )
+
   return (
     <div>
       <section className="py-12 bg-white">

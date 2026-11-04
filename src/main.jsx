@@ -6,6 +6,10 @@ import { AuthProvider } from './context/AuthContext.jsx'
 import { ModalProvider } from './context/ModalContext.jsx'
 import './index.css'
 
+import { ensureMigration } from './data/store.js'
+
+ensureMigration()
+
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
     <BrowserRouter>

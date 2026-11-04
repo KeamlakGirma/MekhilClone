@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext.jsx'
-import courses from '../data/courses.json'
+import { getCourses, getEnrollments, isCourseVisible } from '../data/store.js'
+import { useStoreValue } from '../components/admin/useStore.js'
 import testimonials from '../data/testimonials.json'
 import partners from '../data/partners.json'
 import CourseCard from '../components/ui/CourseCard.jsx'
@@ -8,9 +9,12 @@ import WaveDivider from '../components/layout/WaveDivider.jsx'
 import { useState } from 'react'
 
 export default function HomePage() {
-  const { isAuthed } = useAuth()
-  const popular = courses.filter((c) => c.popular).slice(0, 3)
-
+  const { isAuthed, user } = useAuth()
+  const [allCourses] = useStoreValue(getCourses)
+  const [enrollments] = useStoreValue(getEnrollments)
+  const popular = allCourses
+    .filter(c => c.popular && isCourseVisible(c, user, enrollments))
+    .slice(0, 3)
   return (
     <div>
       {/* HERO */}
@@ -64,7 +68,12 @@ export default function HomePage() {
           <h2 className="text-2xl font-semibold mb-8">Popular courses</h2>
           <div className="grid md:grid-cols-3 gap-6">
             {popular.map((c) => (
-              <CourseCard key={c.id} course={c} showProgress={c.enrolled && isAuthed} />
+              <CourseCard
+                key={c.id}
+                course={c}
+                showProgress={isAuthed && enrollments.some(e => e.courseId === c.id && e.userEmail === user?.email)}
+                progress={enrollments.find(e => e.courseId === c.id && e.userEmail === user?.email)?.progress || 0}
+              />
             ))}
           </div>
           <div className="flex justify-center mt-10">

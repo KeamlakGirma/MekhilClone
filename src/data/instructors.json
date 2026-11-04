@@ -1,0 +1,47 @@
+[
+  {
+    "id": "inst_enquanhone",
+    "name": "Enquanhone Minyashal",
+    "specialty": "Marketing Strategist",
+    "email": "enquanhone@mekhil.com",
+    "bio": "Marketing strategist with 10+ years of experience launching brands across East Africa.",
+    "photo": "https://i.pravatar.cc/200?img=12",
+    "createdAt": "2024-01-01T00:00:00.000Z"
+  },
+  {
+    "id": "inst_nejat",
+    "name": "Hon. Nejat Girma (Dr)",
+    "specialty": "Negotiation & Conflict Resolution",
+    "email": "nejat@mekhil.com",
+    "bio": "Former diplomat and negotiation expert specializing in high-stakes business and political negotiations.",
+    "photo": "https://i.pravatar.cc/200?img=45",
+    "createdAt": "2024-01-01T00:00:00.000Z"
+  },
+  {
+    "id": "inst_enye",
+    "name": "ENYE BEMIR",
+    "specialty": "Leadership & Management",
+    "email": "enye@mekhil.com",
+    "bio": "Leadership coach working with executives across Ethiopia to build high-performing teams.",
+    "photo": "https://i.pravatar.cc/200?img=32",
+    "createdAt": "2024-01-01T00:00:00.000Z"
+  },
+  {
+    "id": "inst_daniel",
+    "name": "DANIEL AYALEW BELAY",
+    "specialty": "NLP Practitioner",
+    "email": "daniel@mekhil.com",
+    "bio": "NLP Practitioner specializing in conscious living and strategies for self-improvement. Experienced entrepreneur and management consultant.",
+    "photo": "https://images.unsplash.com/photo-1560250097-0b93528c311a?w=400&h=500&fit=crop",
+    "createdAt": "2024-01-01T00:00:00.000Z"
+  },
+  {
+    "id": "inst_selomon",
+    "name": "ሰለሞን ተክሉ",
+    "specialty": "Customer Service",
+    "email": "selomon@mekhil.com",
+    "bio": "Customer experience consultant training frontline teams across Ethiopia.",
+    "photo": "https://i.pravatar.cc/200?img=51",
+    "createdAt": "2024-01-01T00:00:00.000Z"
+  }
+]

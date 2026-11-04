@@ -1,29 +1,33 @@
 import { useState } from 'react'
-import coursesData from '../data/courses.json'
 import CourseCard from '../components/ui/CourseCard.jsx'
+import BundleCard from '../components/ui/BundleCard.jsx'
 import WaveDivider from '../components/layout/WaveDivider.jsx'
 import { useAuth } from '../context/AuthContext.jsx'
-
-import BundleCard from '../components/ui/BundleCard.jsx'
-import { getBundles } from '../data/store.js'
+import { getBundles, getCourses, getEnrollments, isCourseVisible } from '../data/store.js'
 import { useStoreValue } from '../components/admin/useStore.js'
 
 const FILTERS = ['All', 'My', 'Not Registered', 'Newest', 'Popular', 'Free', 'Categories']
 
 export default function CoursesPage() {
-  const { isAuthed } = useAuth()
+  const { user, isAuthed } = useAuth()
   const [filter, setFilter] = useState('All')
   const [q, setQ] = useState('')
-
   const [bundles] = useStoreValue(getBundles)
-  const activeBundles = bundles.filter(b => b.active)
+  const [allCourses] = useStoreValue(getCourses)
+  const [enrollments] = useStoreValue(getEnrollments)
 
-  let list = [...coursesData]
-  if (filter === 'My') list = list.filter(c => c.enrolled)
-  if (filter === 'Not Registered') list = list.filter(c => !c.enrolled)
+  const activeBundles = bundles.filter(b => b.active)
+  const userEnrollmentIds = new Set(enrollments.filter(e => e.userEmail === user?.email).map(e => e.courseId))
+
+  // 1. only show courses that pass the visibility check for this user
+  let list = allCourses.filter(c => isCourseVisible(c, user, enrollments))
+
+  // 2. apply filters
+  if (filter === 'My') list = list.filter(c => userEnrollmentIds.has(c.id))
+  if (filter === 'Not Registered') list = list.filter(c => !userEnrollmentIds.has(c.id))
   if (filter === 'Newest') list = list.filter(c => c.newest)
   if (filter === 'Popular') list = list.filter(c => c.popular)
-  if (filter === 'Free') list = list.filter(c => c.free)
+  if (filter === 'Free') list = list.filter(c => c.free || c.accessMode === 'free')
   if (q) list = list.filter(c => c.title.toLowerCase().includes(q.toLowerCase()))
 
   return (
@@ -58,7 +62,7 @@ export default function CoursesPage() {
 
       <WaveDivider color="#3FBBD9" flip className="-mt-1" />
 
-     <section className="max-w-[1200px] mx-auto px-8 py-12">
+      <section className="max-w-[1200px] mx-auto px-8 py-12">
         {activeBundles.length > 0 && (
           <div className="mb-16">
             <h2 className="text-2xl font-semibold text-navy mb-6">📦 Bundles</h2>
@@ -73,7 +77,14 @@ export default function CoursesPage() {
           <p className="text-center text-gray-500 py-20">No courses found.</p>
         ) : (
           <div className="grid md:grid-cols-3 gap-6">
-            {list.map(c => <CourseCard key={c.id} course={c} showProgress={c.enrolled && isAuthed} />)}
+            {list.map(c => (
+              <CourseCard
+                key={c.id}
+                course={c}
+                showProgress={userEnrollmentIds.has(c.id) && isAuthed}
+                progress={enrollments.find(e => e.courseId === c.id && e.userEmail === user?.email)?.progress || 0}
+              />
+            ))}
           </div>
         )}
       </section>

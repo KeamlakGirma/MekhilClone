@@ -3,12 +3,15 @@ import { useAuth } from '../../context/AuthContext.jsx'
 
 const NAV = [
   { to: '/admin', label: 'Dashboard', icon: '▦', end: true },
+  { to: '/admin/instructors', label: 'Instructors', icon: '🎓' },
+  { to: '/admin/courses', label: 'Courses', icon: '📖' },
   { to: '/admin/users', label: 'Users', icon: '👤' },
   { to: '/admin/enrollments', label: 'Enrollments', icon: '📚' },
   { to: '/admin/payments', label: 'Payments / Sales', icon: '💳' },
   { to: '/admin/reports', label: 'Reports', icon: '📊' },
   { to: '/admin/coupons', label: 'Coupons', icon: '🎟' },
   { to: '/admin/bundles', label: 'Bundles', icon: '📦' },
+  { to: '/admin/tags', label: 'Access Tags', icon: '🏷' },
 ]
 
 export default function AdminShell() {

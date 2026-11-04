@@ -1,3 +1,5 @@
+import { seedCourses } from './seedCourses.js'
+import seedInstructors from './instructors.json'
 // Simple localStorage-backed store so admin + public share data.
 const KEYS = {
   users: 'mekhil_users',
@@ -5,6 +7,9 @@ const KEYS = {
   payments: 'mekhil_payments',
   coupons: 'mekhil_coupons',
   bundles: 'mekhil_bundles',
+  tags: 'mekhil_tags',
+  instructors: 'mekhil_instructors',
+  courses: 'mekhil_courses', 
 }
 
 function read(key, fallback) {
@@ -36,6 +41,7 @@ export function createUser(user) {
     phone: user.phone || '',
     role: user.role || 'user',
     createdAt: user.createdAt || new Date().toISOString(),
+    tags: user.tags || [],
   }
   users.push(newUser)
   write(KEYS.users, users)
@@ -239,4 +245,378 @@ function downloadBlob(filename, type, content) {
   a.download = filename
   a.click()
   URL.revokeObjectURL(url)
+}
+//////////////////
+
+export function getTags() {
+  return read(KEYS.tags, [
+    { id: 'masterclass', name: 'Masterclass Access', description: 'Allows access to premium masterclass courses.', color: 'bg-navy' },
+    { id: 'premium', name: 'Premium Member', description: 'Grants access to premium bundles and features.', color: 'bg-cyan' },
+    { id: 'beta', name: 'Beta Tester', description: 'Can see experimental features.', color: 'bg-emerald-600' },
+  ])
+}
+
+export function createTag(tag) {
+  const tags = getTags()
+  const newTag = {
+    id: tag.id || 't_' + Date.now(),
+    name: tag.name,
+    description: tag.description || '',
+    color: tag.color || 'bg-gray-500',
+  }
+  tags.push(newTag)
+  write(KEYS.tags, tags)
+  return newTag
+}
+
+export function deleteTag(id) {
+  write(KEYS.tags, getTags().filter(t => t.id !== id))
+  // Optional: Remove tag from all users
+  const users = getUsers().map(u => ({
+    ...u,
+    tags: (u.tags || []).filter(t => t !== id)
+  }))
+  write(KEYS.users, users)
+}
+
+// ============================================================
+// INSTRUCTORS
+// ============================================================
+
+export function getInstructors() {
+  return read(KEYS.instructors, [])
+}
+
+export function getInstructorById(id) {
+  return getInstructors().find(i => i.id === id) || null
+}
+
+export function createInstructor(payload) {
+  const instructors = getInstructors()
+  const newInstructor = {
+    id: payload.id || 'inst_' + Date.now(),
+    name: payload.name || '',
+    specialty: payload.specialty || '',
+    email: payload.email || '',
+    bio: payload.bio || '',
+    photo: payload.photo || null,
+    createdAt: new Date().toISOString(),
+  }
+  instructors.push(newInstructor)
+  write(KEYS.instructors, instructors)
+  return newInstructor
+}
+
+export function updateInstructor(id, patch) {
+  const instructors = getInstructors().map(i => i.id === id ? { ...i, ...patch } : i)
+  write(KEYS.instructors, instructors)
+}
+
+export function deleteInstructor(id) {
+  write(KEYS.instructors, getInstructors().filter(i => i.id !== id))
+}
+
+// ============================================================
+// COURSES
+// ============================================================
+
+export function getCourses() {
+  return read(KEYS.courses, [])
+}
+
+export function getCourseById(id) {
+  return getCourses().find(c => c.id === id) || null
+}
+
+export function getCourseBySlug(slug) {
+  return getCourses().find(c => c.slug === slug) || null
+}
+
+export function createCourse(payload) {
+  const courses = getCourses()
+  const now = new Date().toISOString()
+  const id = payload.id || 'course_' + Date.now()
+  const baseSlug = payload.slug || slugify(payload.title || 'untitled')
+  const slug = ensureUniqueSlug(baseSlug, courses)
+
+  const newCourse = {
+    id,
+    slug,
+    title: payload.title || 'Untitled course',
+    subtitle: payload.subtitle || '',
+    description: payload.description || null,
+    language: payload.language || 'English',
+    category: payload.category || '',
+    accessMode: payload.accessMode || 'draft',
+    price: Number(payload.price) || 0,
+    priceOriginal: Number(payload.priceOriginal) || 0,
+    currency: payload.currency || 'Br',
+    requiredTags: payload.requiredTags || [],
+    thumbnail: payload.thumbnail || null,
+    heroImage: payload.heroImage || null,
+    badge: payload.badge || 'Access for 1 year',
+    ribbon: payload.ribbon || 'Special offer',
+    popular: !!payload.popular,
+    free: !!payload.free,
+    newest: true,
+    instructorId: payload.instructorId || null,
+    isMasterclass: !!payload.isMasterclass,
+    sections: payload.sections || [],
+    createdAt: now,
+    updatedAt: now,
+  }
+  courses.push(newCourse)
+  write(KEYS.courses, courses)
+  return newCourse
+}
+
+export function updateCourse(id, patch) {
+  const courses = getCourses().map(c => c.id === id
+    ? { ...c, ...patch, updatedAt: new Date().toISOString() }
+    : c)
+  write(KEYS.courses, courses)
+}
+
+export function deleteCourse(id) {
+  write(KEYS.courses, getCourses().filter(c => c.id !== id))
+}
+
+// ---- Sections ----
+
+export function addSection(courseId, section) {
+  const courses = getCourses()
+  const course = courses.find(c => c.id === courseId)
+  if (!course) return null
+  const newSection = {
+    id: 'sec_' + Date.now(),
+    title: section.title || 'Untitled section',
+    lessons: [],
+  }
+  course.sections = course.sections || []
+  course.sections.push(newSection)
+  write(KEYS.courses, courses)
+  return newSection
+}
+
+export function updateSection(courseId, sectionId, patch) {
+  const courses = getCourses()
+  const course = courses.find(c => c.id === courseId)
+  if (!course) return
+  course.sections = (course.sections || []).map(s => s.id === sectionId ? { ...s, ...patch } : s)
+  write(KEYS.courses, courses)
+}
+
+export function deleteSection(courseId, sectionId) {
+  const courses = getCourses()
+  const course = courses.find(c => c.id === courseId)
+  if (!course) return
+  course.sections = (course.sections || []).filter(s => s.id !== sectionId)
+  write(KEYS.courses, courses)
+}
+
+export function reorderSections(courseId, from, to) {
+  const courses = getCourses()
+  const course = courses.find(c => c.id === courseId)
+  if (!course || !course.sections) return
+  const arr = [...course.sections]
+  if (from < 0 || to < 0 || from >= arr.length || to >= arr.length) return
+  const [moved] = arr.splice(from, 1)
+  arr.splice(to, 0, moved)
+  course.sections = arr
+  write(KEYS.courses, courses)
+}
+
+// ---- Lessons ----
+
+export function addLesson(courseId, sectionId, lesson) {
+  const courses = getCourses()
+  const course = courses.find(c => c.id === courseId)
+  if (!course) return null
+  const section = (course.sections || []).find(s => s.id === sectionId)
+  if (!section) return null
+  const newLesson = {
+    id: 'lsn_' + Date.now(),
+    title: lesson.title || 'Untitled lesson',
+    type: lesson.type || 'video',
+    duration: lesson.duration || '',
+    videoUrl: lesson.videoUrl || '',
+    thumbnail: lesson.thumbnail || null,
+    description: lesson.description || '',
+    isFreePreview: !!lesson.isFreePreview,
+  }
+  section.lessons = section.lessons || []
+  section.lessons.push(newLesson)
+  write(KEYS.courses, courses)
+  return newLesson
+}
+
+export function updateLesson(courseId, sectionId, lessonId, patch) {
+  const courses = getCourses()
+  const course = courses.find(c => c.id === courseId)
+  if (!course) return
+  const section = (course.sections || []).find(s => s.id === sectionId)
+  if (!section) return
+  section.lessons = (section.lessons || []).map(l => l.id === lessonId ? { ...l, ...patch } : l)
+  write(KEYS.courses, courses)
+}
+
+export function deleteLesson(courseId, sectionId, lessonId) {
+  const courses = getCourses()
+  const course = courses.find(c => c.id === courseId)
+  if (!course) return
+  const section = (course.sections || []).find(s => s.id === sectionId)
+  if (!section) return
+  section.lessons = (section.lessons || []).filter(l => l.id !== lessonId)
+  write(KEYS.courses, courses)
+}
+
+export function reorderLessons(courseId, sectionId, from, to) {
+  const courses = getCourses()
+  const course = courses.find(c => c.id === courseId)
+  if (!course) return
+  const section = (course.sections || []).find(s => s.id === sectionId)
+  if (!section) return
+  const arr = [...(section.lessons || [])]
+  if (from < 0 || to < 0 || from >= arr.length || to >= arr.length) return
+  const [moved] = arr.splice(from, 1)
+  arr.splice(to, 0, moved)
+  section.lessons = arr
+  write(KEYS.courses, courses)
+}
+
+// ============================================================
+// PROGRESS TRACKING
+// ============================================================
+
+export function getCourseLessonIds(courseId) {
+  const course = getCourseById(courseId)
+  if (!course) return []
+  return (course.sections || []).flatMap(s => (s.lessons || []).map(l => l.id))
+}
+
+export function markLessonComplete(enrollmentId, lessonId) {
+  const enrollments = getEnrollments()
+  const enr = enrollments.find(e => e.id === enrollmentId)
+  if (!enr) return
+  const completed = enr.completedLessons || []
+  if (!completed.includes(lessonId)) {
+    completed.push(lessonId)
+    enr.completedLessons = completed
+    const total = getCourseLessonIds(enr.courseId).length
+    enr.progress = total > 0 ? Math.round((completed.length / total) * 100) : 0
+    enr.status = enr.progress >= 100 ? 'completed' : 'active'
+    write(KEYS.enrollments, enrollments)
+  }
+}
+
+export function markLessonIncomplete(enrollmentId, lessonId) {
+  const enrollments = getEnrollments()
+  const enr = enrollments.find(e => e.id === enrollmentId)
+  if (!enr) return
+  enr.completedLessons = (enr.completedLessons || []).filter(id => id !== lessonId)
+  const total = getCourseLessonIds(enr.courseId).length
+  enr.progress = total > 0 ? Math.round((enr.completedLessons.length / total) * 100) : 0
+  enr.status = enr.progress >= 100 ? 'completed' : 'active'
+  write(KEYS.enrollments, enrollments)
+}
+
+// ============================================================
+// HELPERS
+// ============================================================
+
+function slugify(str) {
+  return String(str)
+    .toLowerCase()
+    .trim()
+    .replace(/[^\w\u1200-\u137F]+/g, '-') // keep latin + ethiopic
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 60) || 'untitled'
+}
+
+function ensureUniqueSlug(base, existingCourses) {
+  let slug = base
+  let n = 1
+  while (existingCourses.some(c => c.slug === slug)) {
+    slug = `${base}-${n++}`
+  }
+  return slug
+}
+// ============================================================
+// COURSE VISIBILITY HELPERS
+// ============================================================
+
+/**
+ * Is this course visible on the public catalog for this user?
+ * - Draft: never visible
+ * - Public / Free / Paid: visible
+ * - Closed: visible but not purchasable (past enrollees only)
+ * - Private: only visible if user enrolled OR user has required tag
+ */
+export function isCourseVisible(course, user, enrollments) {
+  if (!course) return false
+  if (course.accessMode === 'draft') return false
+  if (course.accessMode === 'private') {
+    const enrolled = enrollments?.some(e => e.courseId === course.id && e.userEmail === user?.email)
+    if (enrolled) return true
+    if (!course.requiredTags?.length) return false
+    if (user?.role === 'admin') return true
+    return course.requiredTags.some(t => (user?.tags || []).includes(t))
+  }
+  return true
+}
+
+/** Can this user access the course content (path player)? */
+export function canAccessCourse(course, user, enrollments) {
+  if (!course) return false
+  if (user?.role === 'admin') return true
+  if (!user) return false
+
+  const enrolled = enrollments?.some(e => e.courseId === course.id && e.userEmail === user.email)
+  if (enrolled) return true
+
+  // Non-enrolled: only allowed if free/public and no required tags block
+  if (course.accessMode === 'draft') return false
+  if (course.accessMode === 'private') {
+    if (!course.requiredTags?.length) return false
+    return course.requiredTags.some(t => (user?.tags || []).includes(t))
+  }
+  if (course.accessMode === 'closed') return false
+  if (course.requiredTags?.length) {
+    return course.requiredTags.some(t => (user?.tags || []).includes(t))
+  }
+  return false // public/free/paid → still requires enrollment to view content
+}
+
+// ============================================================
+// MIGRATION — run once on first load
+// ============================================================
+
+let migrated = false
+export function ensureMigration() {
+  if (migrated) return
+  migrated = true
+
+  // Seed instructors if empty
+  const existingInstructors = getInstructors()
+  if (existingInstructors.length === 0) {
+    write(KEYS.instructors, seedInstructors)
+  }
+
+  // Seed courses if empty
+  const existingCourses = getCourses()
+  if (existingCourses.length === 0) {
+    write(KEYS.courses, seedCourses)
+  }
+
+  // Upgrade enrollments: add completedLessons + recalc progress
+  const enrollments = getEnrollments()
+  let changed = false
+  const upgraded = enrollments.map(e => {
+    if (e.completedLessons === undefined) {
+      changed = true
+      return { ...e, completedLessons: [] }
+    }
+    return e
+  })
+  if (changed) write(KEYS.enrollments, upgraded)
 }

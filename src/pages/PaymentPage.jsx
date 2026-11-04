@@ -1,33 +1,42 @@
-import { useSearchParams, Link, useNavigate } from 'react-router-dom'
+import { useSearchParams, Link } from 'react-router-dom'
 import { useState } from 'react'
-import courses from '../data/courses.json'
-import { getBundles, getCoupons, createPayment, createEnrollment, updateCoupon } from '../data/store.js'
+import {
+  getBundles, getCoupons, createPayment, createEnrollment, updateCoupon, getCourseById,
+} from '../data/store.js'
 import { useAuth } from '../context/AuthContext.jsx'
 
 export default function PaymentPage() {
   const [params] = useSearchParams()
-  const productId = params.get('product_id') || 'negotiation'
+  const productId = params.get('product_id') || ''
   const type = params.get('type') || 'course'
-  const navigate = useNavigate()
   const { user } = useAuth()
 
   const bundle = type === 'bundle' ? getBundles().find(b => b.id === productId) : null
-  const course = !bundle ? (courses.find(c => c.id === productId) || courses[1]) : null
-
-  const title = bundle ? bundle.name : course.title
-  const description = bundle ? bundle.description : course.subtitle
-  const price = bundle ? bundle.price : course.price
-  const original = bundle ? bundle.originalPrice : course.priceOriginal
-  const thumbnail = bundle
-    ? (courses.find(c => c.id === bundle.courseIds[0])?.thumbnail)
-    : course.thumbnail
+  const course = !bundle ? getCourseById(productId) : null
 
   const [coupon, setCoupon] = useState('')
   const [appliedCoupon, setAppliedCoupon] = useState(null)
   const [discount, setDiscount] = useState(0)
   const [paid, setPaid] = useState(false)
 
-  const fmt = (n) => new Intl.NumberFormat('en-US').format(n)
+  const fmt = (n) => new Intl.NumberFormat('en-US').format(n || 0)
+
+  if (!bundle && !course) {
+    return (
+      <div className="max-w-md mx-auto py-20 text-center">
+        <h1 className="text-2xl font-semibold text-navy mb-2">Product not found</h1>
+        <Link to="/courses" className="btn-navy mt-4">Back to courses</Link>
+      </div>
+    )
+  }
+
+  const title = bundle ? bundle.name : course.title
+  const description = bundle ? bundle.description : course.subtitle
+  const price = bundle ? bundle.price : course.price
+  const original = bundle ? bundle.originalPrice : course.priceOriginal
+  const thumbnail = bundle
+    ? (getCourseById(bundle.courseIds[0])?.thumbnail || 'https://via.placeholder.com/800x450')
+    : course.thumbnail
 
   const applyCoupon = () => {
     const found = getCoupons().find(c => c.code === coupon.toUpperCase() && c.active)
@@ -41,7 +50,6 @@ export default function PaymentPage() {
   }
 
   const handlePay = () => {
-    // Record payment
     createPayment({
       userId: user?.email || 'guest',
       userEmail: user?.email || 'guest@mekhil.com',
@@ -54,10 +62,9 @@ export default function PaymentPage() {
       couponCode: appliedCoupon?.code || null,
     })
 
-    // Create enrollments
     if (bundle) {
       bundle.courseIds.forEach(cid => {
-        const c = courses.find(x => x.id === cid)
+        const c = getCourseById(cid)
         if (c) createEnrollment({
           userId: user?.email || 'guest',
           userEmail: user?.email || 'guest@mekhil.com',
@@ -76,11 +83,7 @@ export default function PaymentPage() {
       })
     }
 
-    // Increment coupon usage
-    if (appliedCoupon) {
-      updateCoupon(appliedCoupon.id, { usageCount: appliedCoupon.usageCount + 1 })
-    }
-
+    if (appliedCoupon) updateCoupon(appliedCoupon.id, { usageCount: appliedCoupon.usageCount + 1 })
     setPaid(true)
   }
 
@@ -107,13 +110,15 @@ export default function PaymentPage() {
             <div>
               <p className="text-xs uppercase tracking-widest opacity-70 mb-2">{bundle ? 'Bundle' : 'Course'}</p>
               <h3 className="text-lg font-semibold mb-3">{title}</h3>
-              <p className="text-sm opacity-90 leading-relaxed mb-4">{description.slice(0, 300)}...</p>
+              <p className="text-sm opacity-90 leading-relaxed mb-4">{description.slice(0, 300)}</p>
               <p className="text-xs opacity-70 mb-1">Access for 1 year</p>
               <p className="text-xs opacity-70 mb-4 italic">special offer</p>
               <div className="flex justify-between items-baseline border-t border-white/20 pt-4">
                 <span className="font-semibold">Price</span>
                 <div className="text-right">
-                  <div className="text-white/50 line-through text-sm">Br{fmt(original)}</div>
+                  {original > price && (
+                    <div className="text-white/50 line-through text-sm">Br{fmt(original)}</div>
+                  )}
                   <div className="text-lg font-bold">Br{fmt(price)}</div>
                 </div>
               </div>

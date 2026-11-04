@@ -22,7 +22,10 @@ import AdminReports from './pages/admin/AdminReports.jsx'
 import AdminCoupons from './pages/admin/AdminCoupons.jsx'
 import AdminBundles from './pages/admin/AdminBundles.jsx'
 import { useLocation } from 'react-router-dom'
-
+import AdminTags from './pages/admin/AdminTags.jsx'
+import AdminInstructors from './pages/admin/AdminInstructors.jsx'
+import AdminCourses from './pages/admin/AdminCourses.jsx'
+import AdminCourseEditor from './pages/admin/AdminCourseEditor.jsx'
 
 export default function App() {
   const location = useLocation()
@@ -37,7 +40,7 @@ export default function App() {
           <Route path="/home" element={<HomePage />} />
           <Route path="/courses" element={<CoursesPage />} />
           <Route path="/course/:slug" element={<CourseSalesPage />} />
-          <Route path="/masterclass" element={<MasterclassPage />} />
+          <Route path="/masterclass" element={<MasterclassPage />  } />
           <Route path="/business-directory" element={<BusinessDirectoryPage />} />
           <Route path="/opportunities" element={<OpportunitiesPage />} />
           <Route path="/social" element={<CommunityPage />} />
@@ -46,12 +49,16 @@ export default function App() {
           <Route path="*" element={<Navigate to="/home" replace />} />
           <Route path="/admin" element={<AdminShell />}>
             <Route index element={<AdminDashboard />} />
+            <Route path="instructors" element={<AdminInstructors />} />
+            <Route path="courses" element={<AdminCourses />} />
+            <Route path="courses/:id" element={<AdminCourseEditor />} />
             <Route path="users" element={<AdminUsers />} />
             <Route path="enrollments" element={<AdminEnrollments />} />
             <Route path="payments" element={<AdminPayments />} />
             <Route path="reports" element={<AdminReports />} />
             <Route path="coupons" element={<AdminCoupons />} />
             <Route path="bundles" element={<AdminBundles />} />
+            <Route path="tags" element={<AdminTags />} />
           </Route>
         </Routes>
       </main>
