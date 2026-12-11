@@ -26,7 +26,7 @@ export default function LoginModal() {
 const submit = (e) => {
   e.preventDefault()
   if (!email) return
-  login(email)
+  login(email, password)   // 👈 pass password now
   close()
 }
 

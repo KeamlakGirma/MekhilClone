@@ -1,0 +1,4 @@
+[
+  { "id": "mekhil10", "code": "mekhil10", "amount": 400, "percent": false, "active": true },
+  { "id": "welcome20", "code": "welcome20", "amount": 20, "percent": true, "active": true }
+]

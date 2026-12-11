@@ -1,0 +1,5 @@
+[
+  { "id": "u1", "name": "Keamlak Girma", "email": "keamlak@example.com", "avatar": "https://i.pravatar.cc/60?img=68", "enrolled": ["finding-x-in-marketing"] },
+  { "id": "u2", "name": "Enola Tesfaye", "email": "enola@example.com", "avatar": "https://i.pravatar.cc/60?img=20", "enrolled": ["finding-x-in-marketing", "negotiation"] },
+  { "id": "u3", "name": "Abraham Mekonnen", "email": "abraham@example.com", "avatar": "https://i.pravatar.cc/60?img=12", "enrolled": ["negotiation"] }
+]

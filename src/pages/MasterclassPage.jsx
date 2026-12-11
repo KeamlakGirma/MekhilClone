@@ -1,38 +1,43 @@
-import CourseCard from '../components/ui/CourseCard.jsx'
+import { Link } from 'react-router-dom'
+import courses from '../data/courses.json'
 import WaveDivider from '../components/layout/WaveDivider.jsx'
-import { getCourses, getEnrollments, isCourseVisible } from '../data/store.js'
-import { useStoreValue } from '../components/admin/useStore.js'
-import { useAuth } from '../context/AuthContext.jsx'
 
 export default function MasterclassPage() {
-  const { user } = useAuth()
-  const [courses] = useStoreValue(getCourses)
-  const [enrollments] = useStoreValue(getEnrollments)
-
-  const list = courses.filter(c =>
-    (c.isMasterclass || c.category === 'Masterclass') && isCourseVisible(c, user, enrollments)
-  )
+  const masterclasses = courses.filter((c) => c.isMasterclass)
 
   return (
-    <div>
-      <section className="py-12 bg-white">
-        <div className="max-w-[1200px] mx-auto px-8">
-          <h1 className="text-4xl font-semibold mb-8">Masterclass</h1>
-        </div>
-      </section>
-      <WaveDivider color="#3FBBD9" flip />
-      <section className="max-w-[1200px] mx-auto px-8 py-12">
-        {list.length === 0 ? (
-          <div className="text-center py-20">
-            <p className="text-navy text-lg mb-2">Masterclass courses require special access.</p>
-            <p className="text-gray-500 text-sm">Contact us to be invited.</p>
-          </div>
+    <div className="bg-cream min-h-screen">
+      <div className="bg-cyan text-white text-center py-6">
+        <h1 className="text-xl md:text-2xl font-semibold">Masterclass</h1>
+        <p className="text-sm text-white/90 mt-1">Private · Access by invitation only</p>
+      </div>
+
+      <div className="max-w-[1100px] mx-auto px-6 py-12">
+        {masterclasses.length === 0 ? (
+          <p className="text-center text-gray-500 py-16">
+            No masterclasses available right now. Check back soon.
+          </p>
         ) : (
-          <div className="grid md:grid-cols-3 gap-6">
-            {list.map(c => <CourseCard key={c.id} course={c} />)}
+          <div className="grid md:grid-cols-2 gap-6">
+            {masterclasses.map((c) => (
+              <div key={c.id} className="bg-white rounded-lg shadow-card overflow-hidden flex flex-col">
+                <img src={c.thumbnail} alt={c.title} className="w-full h-48 object-cover" />
+                <div className="p-6 flex-1 flex flex-col">
+                  <h2 className="text-navy font-semibold text-lg mb-2">{c.title}</h2>
+                  <p className="text-xs text-gray-600 leading-relaxed line-clamp-4 flex-1">{c.subtitle}</p>
+                  <Link
+                    to={`/course/${c.slug}`}
+                    className="btn-navy text-center mt-5 text-sm"
+                  >
+                    View masterclass
+                  </Link>
+                </div>
+              </div>
+            ))}
           </div>
         )}
-      </section>
+      </div>
+      <WaveDivider color="#3FBBD9" flip />
     </div>
   )
 }

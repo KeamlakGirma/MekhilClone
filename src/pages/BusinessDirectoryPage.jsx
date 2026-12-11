@@ -1,12 +1,16 @@
 import { useState } from 'react'
-import data from '../data/businessDirectory.json'
+// import data from '../data/businessDirectory.json'
 import WaveDivider from '../components/layout/WaveDivider.jsx'
+import { useStore } from '../context/StoreContext.jsx'
 
 export default function BusinessDirectoryPage() {
-  const [active, setActive] = useState(data.categories[0])
-  const [open, setOpen] = useState(null)
+  //const [active, setActive] = useState(data.categories[0])
+  const { store } = useStore()
 
-  const listings = data.listings.filter(l => l.category === active)
+  const [open, setOpen] = useState(null)
+  const categories = store.businessCategories
+
+  const listings =  store.businesses.filter((l) => l.category === active)
 
   return (
     <div>
@@ -15,7 +19,7 @@ export default function BusinessDirectoryPage() {
         <h1 className="text-4xl font-bold text-navy text-center mb-12">Business Directory</h1>
 
         <div className="grid grid-cols-4 md:grid-cols-6 lg:grid-cols-9 gap-2 mb-12 max-w-[900px] mx-auto">
-          {data.categories.map(c => (
+          {categories.map(c => (
             <button
               key={c}
               onClick={() => { setActive(c); setOpen(null) }}

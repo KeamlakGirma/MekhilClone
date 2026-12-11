@@ -42,7 +42,7 @@ export default function CourseCard({ course, showProgress = false, progress }) {
                 <span className="text-navy font-bold">{course.currency}{fmt(course.price)}</span>
               )}
             </div>
-            <Link to={`/course/${course.slug}`} className="btn-navy text-center text-sm">Explore</Link>
+            <Link to={`/course/${course.slug || course.id}`} className="btn-navy text-center text-sm">Explore</Link>
           </>
         )}
       </div>

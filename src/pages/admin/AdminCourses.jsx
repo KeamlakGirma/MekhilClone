@@ -1,138 +1,119 @@
+// src/pages/admin/AdminCourses.jsx
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
-import AdminTable from '../../components/admin/AdminTable.jsx'
-import {
-  getCourses, getInstructors, getEnrollments,
-  createCourse, deleteCourse, formatCurrency, formatDate,
-} from '../../data/store.js'
-import { useStoreValue } from '../../components/admin/useStore.js'
+import { useStore } from '../../context/StoreContext.jsx'
 
-const ACCESS_LABELS = {
-  draft: { label: 'Draft', cls: 'bg-gray-100 text-gray-700' },
-  public: { label: 'Public', cls: 'bg-emerald-100 text-emerald-700' },
-  closed: { label: 'Closed', cls: 'bg-yellow-100 text-yellow-700' },
-  private: { label: 'Private', cls: 'bg-navy text-white' },
-  free: { label: 'Free', cls: 'bg-cyan/20 text-navy' },
-  paid: { label: 'Paid', cls: 'bg-cyan text-white' },
+const emptyCourse = {
+  title: '',
+  category: 'Marketing',
+  price: 0,
+  priceOriginal: 0,
+  thumbnail: '',
+  instructor: { name: '', avatar: '' },
+  sections: [],
 }
 
 export default function AdminCourses() {
-  const navigate = useNavigate()
-  const [courses] = useStoreValue(getCourses)
-  const [instructors] = useStoreValue(getInstructors)
-  const [enrollments] = useStoreValue(getEnrollments)
-  const [filter, setFilter] = useState('all')
+  const { store, addCourse, updateCourse, deleteCourse, toggleMasterclass } = useStore()
+  const [form, setForm] = useState(emptyCourse)
+  const [editingId, setEditingId] = useState(null)
 
-  const instructorName = (id) => instructors.find(i => i.id === id)?.name || '—'
-  const enrollmentCount = (courseId) => enrollments.filter(e => e.courseId === courseId).length
+  const set = (k, v) => setForm((f) => ({ ...f, [k]: v }))
 
-  const filtered = filter === 'all' ? courses : courses.filter(c => c.accessMode === filter)
-
-  const handleCreate = () => {
-    const newCourse = createCourse({ title: 'Untitled course', accessMode: 'draft' })
-    navigate(`/admin/courses/${newCourse.id}`)
+  const submit = (e) => {
+    e.preventDefault()
+    if (!form.title.trim()) return
+    if (editingId) {
+      updateCourse(editingId, form)
+    } else {
+      addCourse({ ...form, slug: form.title.toLowerCase().replace(/\s+/g, '-') })
+    }
+    setForm(emptyCourse)
+    setEditingId(null)
   }
 
-  const columns = [
-    {
-      key: 'thumbnail',
-      label: '',
-      render: r => (
-        <div className="w-14 h-9 rounded bg-gray-100 overflow-hidden">
-          {r.thumbnail
-            ? <img src={r.thumbnail} alt="" className="w-full h-full object-cover" />
-            : <div className="w-full h-full flex items-center justify-center text-gray-400 text-[10px]">No img</div>}
-        </div>
-      ),
-    },
-    {
-      key: 'title',
-      label: 'Title',
-      sortable: true,
-      render: r => (
-        <button onClick={() => navigate(`/admin/courses/${r.id}`)} className="text-navy font-medium hover:underline text-left">
-          {r.title}
-        </button>
-      ),
-    },
-    { key: 'instructorId', label: 'Instructor', render: r => instructorName(r.instructorId) },
-    {
-      key: 'accessMode',
-      label: 'Access',
-      render: r => {
-        const m = ACCESS_LABELS[r.accessMode] || ACCESS_LABELS.draft
-        return <span className={`text-xs px-2 py-0.5 rounded ${m.cls}`}>{m.label}</span>
-      },
-    },
-    {
-      key: 'price',
-      label: 'Price',
-      sortable: true,
-      render: r => r.price > 0 ? formatCurrency(r.price) : '—',
-    },
-    {
-      key: '_enrolled',
-      label: 'Enrolled',
-      render: r => enrollmentCount(r.id),
-    },
-    {
-      key: '_lessons',
-      label: 'Lessons',
-      render: r => (r.sections || []).reduce((n, s) => n + (s.lessons?.length || 0), 0),
-    },
-    {
-      key: '_actions',
-      label: '',
-      render: r => (
-        <div className="flex gap-2 text-xs">
-          <button onClick={() => navigate(`/admin/courses/${r.id}`)} className="text-navy hover:underline">Edit</button>
-          <button
-            onClick={() => {
-              if (confirm(`Delete "${r.title}"? This cannot be undone.`)) deleteCourse(r.id)
-            }}
-            className="text-red-500 hover:underline"
-          >
-            Delete
-          </button>
-        </div>
-      ),
-    },
-  ]
+  const edit = (c) => { setForm(c); setEditingId(c.id) }
 
   return (
-    <div className="space-y-4">
-      <div className="flex items-center justify-between">
-        <h2 className="text-navy font-semibold text-lg">Courses</h2>
-        <button onClick={handleCreate} className="btn-primary text-sm px-4 py-1.5">+ Create Course</button>
-      </div>
+    <div className="p-6 max-w-4xl mx-auto">
+      <h1 className="text-2xl font-semibold text-navy mb-6">Admin · Courses</h1>
 
-      <div className="flex gap-2 flex-wrap">
-        <button
-          onClick={() => setFilter('all')}
-          className={`text-xs px-3 py-1 rounded-full border ${filter === 'all' ? 'bg-navy text-white border-navy' : 'text-navy border-gray-300'}`}
-        >
-          All ({courses.length})
-        </button>
-        {Object.entries(ACCESS_LABELS).map(([key, m]) => {
-          const count = courses.filter(c => c.accessMode === key).length
-          return (
+      {/* Create / edit form */}
+      <form onSubmit={submit} className="bg-white border rounded-lg p-4 mb-8 space-y-3">
+        <input
+          value={form.title}
+          onChange={(e) => set('title', e.target.value)}
+          placeholder="Course title"
+          className="w-full border rounded px-3 py-2 text-sm"
+        />
+        <div className="grid grid-cols-3 gap-3">
+          <input
+            value={form.category}
+            onChange={(e) => set('category', e.target.value)}
+            placeholder="Category"
+            className="border rounded px-3 py-2 text-sm"
+          />
+          <input
+            type="number"
+            value={form.price}
+            onChange={(e) => set('price', Number(e.target.value))}
+            placeholder="Price"
+            className="border rounded px-3 py-2 text-sm"
+          />
+          <input
+            type="number"
+            value={form.priceOriginal}
+            onChange={(e) => set('priceOriginal', Number(e.target.value))}
+            placeholder="Original price"
+            className="border rounded px-3 py-2 text-sm"
+          />
+        </div>
+        <input
+          value={form.thumbnail}
+          onChange={(e) => set('thumbnail', e.target.value)}
+          placeholder="Thumbnail URL"
+          className="w-full border rounded px-3 py-2 text-sm"
+        />
+        <div className="flex gap-2">
+          <button type="submit" className="btn-navy text-sm">
+            {editingId ? 'Save changes' : 'Create course'}
+          </button>
+          {editingId && (
             <button
-              key={key}
-              onClick={() => setFilter(key)}
-              className={`text-xs px-3 py-1 rounded-full border ${filter === key ? 'bg-navy text-white border-navy' : 'text-navy border-gray-300'}`}
+              type="button"
+              onClick={() => { setForm(emptyCourse); setEditingId(null) }}
+              className="text-sm px-4 py-2 border rounded"
             >
-              {m.label} ({count})
+              Cancel
             </button>
-          )
-        })}
-      </div>
+          )}
+        </div>
+      </form>
 
-      <AdminTable
-        columns={columns}
-        rows={filtered}
-        searchKeys={['title', 'slug', 'category']}
-        searchPlaceholder="Search courses…"
-      />
+      {/* Course list */}
+      <div className="space-y-2">
+        {store.courses.map((c) => (
+          <div key={c.id} className="bg-white border rounded-lg p-3 flex items-center justify-between">
+            <div>
+              <div className="font-medium text-navy text-sm">{c.title}</div>
+              <div className="text-xs text-gray-500">
+                {c.category} · Br{c.price} · {c.masterclass ? 'Masterclass' : 'Course'}
+              </div>
+            </div>
+            <div className="flex gap-2 text-xs">
+              <button onClick={() => toggleMasterclass(c.id)} className="px-3 py-1 border rounded">
+                {c.masterclass ? 'Unmark masterclass' : 'Mark masterclass'}
+              </button>
+              <button onClick={() => edit(c)} className="px-3 py-1 border rounded">Edit</button>
+              <button
+                onClick={() => deleteCourse(c.id)}
+                className="px-3 py-1 border border-red-400 text-red-600 rounded"
+              >
+                Delete
+              </button>
+            </div>
+          </div>
+        ))}
+      </div>
     </div>
   )
 }

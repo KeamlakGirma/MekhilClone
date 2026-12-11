@@ -1,0 +1,4 @@
+[
+  { "id": "c1", "courseId": "finding-x-in-marketing", "userId": "u2", "text": "This intro lesson clarified so much!", "createdAt": "2025-01-05T10:00:00Z" },
+  { "id": "c2", "courseId": "finding-x-in-marketing", "userId": "u1", "text": "Agreed — the business know-how section is gold.", "createdAt": "2025-01-05T11:30:00Z" }
+]

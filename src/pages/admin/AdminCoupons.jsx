@@ -1,113 +1,50 @@
 import { useState } from 'react'
-import AdminTable from '../../components/admin/AdminTable.jsx'
-import AdminModal from '../../components/admin/AdminModal.jsx'
-import { getCoupons, createCoupon, updateCoupon, deleteCoupon, formatDate } from '../../data/store.js'
-import { useStoreValue } from '../../components/admin/useStore.js'
-import courses from '../../data/courses.json'
+import { useStore } from '../../context/StoreContext.jsx'
 
 export default function AdminCoupons() {
-  const [coupons] = useStoreValue(getCoupons)
-  const [open, setOpen] = useState(false)
-  const [edit, setEdit] = useState(null)
+  const { store, addCoupon, updateCoupon, deleteCoupon } = useStore()
+  const [form, setForm] = useState({ code: '', amount: 0, percent: false, active: true })
+  const set = (k, v) => setForm((f) => ({ ...f, [k]: v }))
 
-  const columns = [
-    { key: 'code', label: 'Code', sortable: true, render: r => (
-      <span className="font-mono text-navy font-semibold">{r.code}</span>
-    )},
-    { key: 'discountType', label: 'Type', render: r => r.discountType === 'percent' ? `${r.amount}%` : `Br${r.amount}` },
-    { key: 'appliesTo', label: 'Applies to', render: r => r.appliesTo === 'all' ? 'All courses' : courses.find(c => c.id === r.appliesTo)?.title?.slice(0, 25) || r.appliesTo },
-    { key: 'usageCount', label: 'Used', render: r => `${r.usageCount}${r.usageLimit ? ` / ${r.usageLimit}` : ''}` },
-    { key: 'expiresAt', label: 'Expires', render: r => r.expiresAt ? formatDate(r.expiresAt) : '—' },
-    { key: 'active', label: 'Active', render: r => r.active ? '✅' : '⛔' },
-    { key: '_actions', label: '', render: r => (
-      <div className="flex gap-2 text-xs">
-        <button onClick={() => { setEdit(r); setOpen(true) }} className="text-navy hover:underline">Edit</button>
-        <button onClick={() => updateCoupon(r.id, { active: !r.active })} className="text-cyan hover:underline">{r.active ? 'Disable' : 'Enable'}</button>
-        <button onClick={() => { if (confirm('Delete coupon?')) deleteCoupon(r.id) }} className="text-red-500 hover:underline">Delete</button>
-      </div>
-    )},
-  ]
-
-  return (
-    <div className="space-y-4">
-      <h2 className="text-navy font-semibold text-lg">Coupons</h2>
-      <AdminTable
-        columns={columns}
-        rows={coupons}
-        searchKeys={['code']}
-        searchPlaceholder="Search coupons…"
-        actions={<button onClick={() => { setEdit(null); setOpen(true) }} className="btn-primary text-sm px-4 py-1.5">+ Create Coupon</button>}
-      />
-      <CouponModal open={open} onClose={() => { setOpen(false); setEdit(null) }} coupon={edit} />
-    </div>
-  )
-}
-
-function CouponModal({ open, onClose, coupon }) {
-  const [form, setForm] = useState(coupon || {
-    code: '', discountType: 'percent', amount: 10, appliesTo: 'all',
-    usageLimit: 0, perUserLimit: 1, expiresAt: '', active: true,
-  })
-
-  const set = k => e => setForm({ ...form, [k]: e.target.value })
-
-  const save = () => {
-    if (!form.code) return alert('Code required')
-    if (coupon) updateCoupon(coupon.id, form)
-    else createCoupon(form)
-    onClose()
+  const submit = (e) => {
+    e.preventDefault()
+    if (!form.code.trim()) return
+    addCoupon(form)
+    setForm({ code: '', amount: 0, percent: false, active: true })
   }
 
   return (
-    <AdminModal open={open} onClose={onClose} title={coupon ? `Edit ${coupon.code}` : 'Create Coupon'}>
-      <div className="space-y-3">
-        <div>
-          <label className="text-xs text-gray-600">Code *</label>
-          <input value={form.code} onChange={set('code')} className="w-full border rounded-md px-3 py-2 text-sm mt-1 font-mono uppercase" placeholder="SUMMER25" />
+    <div className="max-w-3xl">
+      <h1 className="text-2xl font-semibold text-navy mb-6">Coupons</h1>
+
+      <form onSubmit={submit} className="bg-white border rounded-lg p-4 mb-8 space-y-3">
+        <div className="grid grid-cols-4 gap-3">
+          <input value={form.code} onChange={(e) => set('code', e.target.value)} placeholder="Code (e.g. mekhil10)" className="border rounded px-3 py-2 text-sm col-span-2" />
+          <input type="number" value={form.amount} onChange={(e) => set('amount', Number(e.target.value))} placeholder="Amount" className="border rounded px-3 py-2 text-sm" />
+          <label className="flex items-center gap-2 text-xs">
+            <input type="checkbox" checked={form.percent} onChange={(e) => set('percent', e.target.checked)} />
+            Percent (%)
+          </label>
         </div>
-        <div className="grid grid-cols-2 gap-3">
-          <div>
-            <label className="text-xs text-gray-600">Discount type</label>
-            <select value={form.discountType} onChange={set('discountType')} className="w-full border rounded-md px-3 py-2 text-sm mt-1">
-              <option value="percent">Percent (%)</option>
-              <option value="flat">Flat (Br)</option>
-            </select>
+        <button type="submit" className="btn-navy text-sm">Create coupon</button>
+      </form>
+
+      <div className="space-y-2">
+        {store.coupons.map((c) => (
+          <div key={c.id} className="bg-white border rounded-lg p-3 flex items-center justify-between">
+            <div>
+              <div className="text-sm font-medium text-navy font-mono">{c.code}</div>
+              <div className="text-xs text-gray-500">{c.percent ? `${c.amount}% off` : `Br${c.amount} off`} · {c.active ? 'active' : 'inactive'}</div>
+            </div>
+            <div className="flex gap-2 text-xs">
+              <button onClick={() => updateCoupon(c.id, { active: !c.active })} className="px-3 py-1 border rounded">
+                {c.active ? 'Disable' : 'Enable'}
+              </button>
+              <button onClick={() => deleteCoupon(c.id)} className="px-3 py-1 border border-red-400 text-red-600 rounded">Delete</button>
+            </div>
           </div>
-          <div>
-            <label className="text-xs text-gray-600">Amount</label>
-            <input type="number" value={form.amount} onChange={set('amount')} className="w-full border rounded-md px-3 py-2 text-sm mt-1" />
-          </div>
-        </div>
-        <div>
-          <label className="text-xs text-gray-600">Applies to</label>
-          <select value={form.appliesTo} onChange={set('appliesTo')} className="w-full border rounded-md px-3 py-2 text-sm mt-1">
-            <option value="all">All courses</option>
-            {courses.map(c => <option key={c.id} value={c.id}>{c.title}</option>)}
-          </select>
-        </div>
-        <div className="grid grid-cols-2 gap-3">
-          <div>
-            <label className="text-xs text-gray-600">Usage limit (0 = unlimited)</label>
-            <input type="number" value={form.usageLimit} onChange={set('usageLimit')} className="w-full border rounded-md px-3 py-2 text-sm mt-1" />
-          </div>
-          <div>
-            <label className="text-xs text-gray-600">Per-user limit</label>
-            <input type="number" value={form.perUserLimit} onChange={set('perUserLimit')} className="w-full border rounded-md px-3 py-2 text-sm mt-1" />
-          </div>
-        </div>
-        <div>
-          <label className="text-xs text-gray-600">Expiry date</label>
-          <input type="date" value={form.expiresAt?.slice(0, 10) || ''} onChange={set('expiresAt')} className="w-full border rounded-md px-3 py-2 text-sm mt-1" />
-        </div>
-        <label className="flex items-center gap-2 text-sm">
-          <input type="checkbox" checked={form.active} onChange={e => setForm({ ...form, active: e.target.checked })} />
-          Active
-        </label>
-        <div className="flex justify-end gap-2 pt-3">
-          <button onClick={onClose} className="text-sm px-4 py-2 border rounded">Cancel</button>
-          <button onClick={save} className="btn-primary text-sm px-6 py-2">Save</button>
-        </div>
+        ))}
       </div>
-    </AdminModal>
+    </div>
   )
 }

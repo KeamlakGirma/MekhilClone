@@ -1,0 +1,12 @@
+[
+  {
+    "id": "growth-bundle",
+    "title": "Business Growth Bundle",
+    "description": "Marketing + Negotiation — the two skills every growing business needs.",
+    "courseIds": ["finding-x-in-marketing", "negotiation"],
+    "price": 5990,
+    "priceOriginal": 9970,
+    "currency": "Br",
+    "thumbnail": "https://images.unsplash.com/photo-1556761175-b413da4baf72?w=800&h=450&fit=crop"
+  }
+]

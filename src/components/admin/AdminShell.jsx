@@ -12,6 +12,10 @@ const NAV = [
   { to: '/admin/coupons', label: 'Coupons', icon: '🎟' },
   { to: '/admin/bundles', label: 'Bundles', icon: '📦' },
   { to: '/admin/tags', label: 'Access Tags', icon: '🏷' },
+  { to: '/admin/business', label: 'Business Directory', icon: '🏢' },
+  { to: '/admin/jobs', label: 'Jobs', icon: '💼' },
+  { to: '/admin/videos', label: 'Video Library', icon: '📹' },
+ // { to: '/admin/enroll', label: 'Batch Enroll', icon: '📋' },
 ]
 
 export default function AdminShell() {
