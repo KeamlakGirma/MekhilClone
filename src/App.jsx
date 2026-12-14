@@ -26,13 +26,14 @@ import AdminTags from './pages/admin/AdminTags.jsx'
 import AdminInstructors from './pages/admin/AdminInstructors.jsx'
 import AdminCourses from './pages/admin/AdminCourses.jsx'
 import AdminCourseEditor from './pages/admin/AdminCourseEditor.jsx'
+import AdminJobs from './pages/admin/AdminJobs.jsx' // New Jobs page
 
 export default function App() {
   const location = useLocation()
   const isAdminRoute = location.pathname.startsWith('/admin')
   
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className="min-h-screen flex flex-col overflow-x-hidden w-full max-w-[100vw]">
       {!isAdminRoute && <Header />}
       <main className="flex-1">
         <Routes>
@@ -59,6 +60,7 @@ export default function App() {
             <Route path="coupons" element={<AdminCoupons />} />
             <Route path="bundles" element={<AdminBundles />} />
             <Route path="tags" element={<AdminTags />} />
+            <Route path="jobs" element={<AdminJobs />} /> {/* New Jobs route */}
           </Route>
         </Routes>
       </main>

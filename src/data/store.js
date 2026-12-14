@@ -316,6 +316,44 @@ export function deleteInstructor(id) {
   write(KEYS.instructors, getInstructors().filter(i => i.id !== id))
 }
 
+// ─── Jobs ─────────────────────────────────────────────────────────────
+export function getJobs() {
+  return read(KEYS.jobs, [])
+}
+
+export function createJob(job) {
+  const jobs = getJobs()
+  const newJob = {
+    id: job.id || 'j_' + Date.now(),
+    title: job.title,
+    location: job.location || '',
+    type: job.type || 'Full-time',
+    description: job.description || '',
+    active: job.active !== false,
+    postedAt: job.postedAt || new Date().toISOString().slice(0, 10),
+  }
+  jobs.unshift(newJob)          // newest first
+  write(KEYS.jobs, jobs)
+  return newJob
+}
+
+export function updateJob(id, patch) {
+  const jobs = getJobs()
+  const idx = jobs.findIndex((j) => j.id === id)
+  if (idx === -1) return null
+  const updated = { ...jobs[idx], ...patch, id }
+  jobs[idx] = updated
+  write(KEYS.jobs, jobs)
+  return updated
+}
+
+export function deleteJob(id) {
+  const jobs = getJobs()
+  const next = jobs.filter((j) => j.id !== id)
+  write(KEYS.jobs, next)
+  return next
+}
+
 // ============================================================
 // COURSES
 // ============================================================
