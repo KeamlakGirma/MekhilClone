@@ -43,7 +43,7 @@ function Dropdown({ label, items, onNavigate }) {
 }
 
 export default function Header() {
-  const { isAuthed, user, logout, isAdmin } = useAuth()
+  const { isAuthed, user, logout } = useAuth()
   const { open } = useModal()
   const location = useLocation()
 
@@ -90,7 +90,6 @@ export default function Header() {
                   { label: 'Inbox', to: '/social' },
                   { label: 'Profile', to: '/profile' },
                   { label: 'Account', to: '/account' },
-                  ...(isAdmin ? [{ label: 'Admin Panel', to: '/admin' }] : []),
                   { label: 'Sign out', action: 'logout' },
                 ]}
                 onNavigate={(it) => it.action === 'logout' ? logout() : navigateTo(it)}
