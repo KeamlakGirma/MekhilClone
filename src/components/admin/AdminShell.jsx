@@ -13,6 +13,7 @@ const NAV = [
   { to: '/admin/bundles', label: 'Bundles', icon: '📦' },
   { to: '/admin/tags', label: 'Access Tags', icon: '🏷' },
   { to: '/admin/jobs', label: 'Jobs', icon: '💼' }, // New Jobs link
+  { to: '/admin/business', label: 'Business Directory', icon: '🏢' }
 ]
 
 export default function AdminShell() {

@@ -15,13 +15,13 @@ export default function MasterclassPage() {
 
   return (
     <div>
-      <section className="py-12 bg-white">
+      <section className="pt-12 bg-white">
         <div className="max-w-[1200px] mx-auto px-8">
-          <h1 className="text-4xl font-semibold mb-8">Masterclass</h1>
+          <h1 className="text-4xl font-semibold">Masterclass</h1>
         </div>
       </section>
       <WaveDivider color="#3FBBD9" flip />
-      <section className="max-w-[1200px] mx-auto px-8 py-12">
+      <section className="max-w-[1200px] mx-auto px-8">
         {list.length === 0 ? (
           <div className="text-center py-20">
             <p className="text-navy text-lg mb-2">Masterclass courses require special access.</p>

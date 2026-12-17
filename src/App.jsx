@@ -2,6 +2,7 @@ import { Routes, Route, Navigate } from 'react-router-dom'
 import Header from './components/layout/Header.jsx'
 import Footer from './components/layout/Footer.jsx'
 import AuthModals from './components/modals/AuthModals.jsx'
+import AuthCallbackPage from './pages/AuthCallbackPage.jsx'
 
 import HomePage from './pages/HomePage.jsx'
 import CoursesPage from './pages/CoursesPage.jsx'
@@ -27,6 +28,8 @@ import AdminInstructors from './pages/admin/AdminInstructors.jsx'
 import AdminCourses from './pages/admin/AdminCourses.jsx'
 import AdminCourseEditor from './pages/admin/AdminCourseEditor.jsx'
 import AdminJobs from './pages/admin/AdminJobs.jsx' // New Jobs page
+import AdminBusinessDirectory from './pages/admin/AdminBusinessDirectory.jsx'
+
 
 export default function App() {
   const location = useLocation()
@@ -37,6 +40,7 @@ export default function App() {
       {!isAdminRoute && <Header />}
       <main className="flex-1">
         <Routes>
+          <Route path="/auth/callback/:provider" element={<AuthCallbackPage />} />
           <Route path="/" element={<HomePage />} />
           <Route path="/home" element={<HomePage />} />
           <Route path="/courses" element={<CoursesPage />} />
@@ -61,6 +65,8 @@ export default function App() {
             <Route path="bundles" element={<AdminBundles />} />
             <Route path="tags" element={<AdminTags />} />
             <Route path="jobs" element={<AdminJobs />} /> {/* New Jobs route */}
+            <Route path="business" element={<AdminBusinessDirectory />} />
+
           </Route>
         </Routes>
       </main>

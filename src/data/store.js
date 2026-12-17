@@ -1,5 +1,6 @@
 import { seedCourses } from './seedCourses.js'
 import seedInstructors from './instructors.json'
+import businessSeed from './businessDirectory.json' 
 // Simple localStorage-backed store so admin + public share data.
 const KEYS = {
   users: 'mekhil_users',
@@ -10,6 +11,7 @@ const KEYS = {
   tags: 'mekhil_tags',
   instructors: 'mekhil_instructors',
   courses: 'mekhil_courses', 
+  businesses: 'mekhil_businesses', // New key for business directory
 }
 
 function read(key, fallback) {
@@ -278,7 +280,52 @@ export function deleteTag(id) {
   }))
   write(KEYS.users, users)
 }
+// ─── Business Directory ───────────────────────────────────────────────
 
+export function getBusinesses() {
+  return read(KEYS.businesses, [])
+}
+
+export function getBusinessCategories() {
+  const list = getBusinesses()
+  return Array.from(new Set(list.map(b => b.category).filter(Boolean)))
+}
+
+export function createBusiness(biz) {
+  const list = getBusinesses()
+  const newBiz = {
+    id: 'b_' + Date.now(),
+    category: biz.category || '',
+    name: biz.name,
+    telephone: biz.telephone || '',
+    website: biz.website || '',
+    email: biz.email || '',
+    service: biz.service || '',
+    contact: biz.contact || '',
+    location: biz.location || '',
+    logo: biz.logo || '',
+    createdAt: new Date().toISOString(),
+  }
+  list.push(newBiz)
+  write(KEYS.businesses, list)
+  return newBiz
+}
+
+export function updateBusiness(id, patch) {
+  const list = getBusinesses()
+  const idx = list.findIndex(b => b.id === id)
+  if (idx === -1) return null
+  list[idx] = { ...list[idx], ...patch, id }
+  write(KEYS.businesses, list)
+  return list[idx]
+}
+
+export function deleteBusiness(id) {
+  const list = getBusinesses()
+  const next = list.filter(b => b.id !== id)
+  write(KEYS.businesses, next)
+  return next
+}
 // ============================================================
 // INSTRUCTORS
 // ============================================================
